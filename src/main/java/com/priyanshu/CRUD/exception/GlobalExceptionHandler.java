@@ -1,17 +1,17 @@
-package com.priyanshu.CRUD.exception;
+        package com.priyanshu.CRUD.exception;
 
 
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
+        import org.springframework.dao.DataIntegrityViolationException;
+        import org.springframework.http.HttpStatus;
+        import org.springframework.http.ResponseEntity;
+        import org.springframework.web.bind.annotation.ControllerAdvice;
+        import org.springframework.web.bind.annotation.ExceptionHandler;
 
-@ControllerAdvice
-public class GlobalExceptionHandler {
+        @ControllerAdvice
+        public class GlobalExceptionHandler {
 
-        @ExceptionHandler(DataIntegrityViolationException.class)
-        public ResponseEntity<String> handleDuplicateEmail(DataIntegrityViolationException e){
-                return new ResponseEntity<>("Student already exists", HttpStatus.CONFLICT);
+                @ExceptionHandler(DataIntegrityViolationException.class)
+                public ResponseEntity<String> handleDuplicateEmail(DataIntegrityViolationException e){
+                        return new ResponseEntity<>("Student already exists", HttpStatus.CONFLICT);
+                }
         }
-}
