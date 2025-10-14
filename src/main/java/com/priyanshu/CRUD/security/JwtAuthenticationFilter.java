@@ -1,5 +1,7 @@
 package com.priyanshu.CRUD.security;
 
+import com.priyanshu.CRUD.service.serviceImpl.CustomUserDetailsService;
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,7 +12,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import com.priyanshu.CRUD.service.serviceImpl.CustomUserDetailsService;
 
 import java.io.IOException;
 
@@ -28,28 +29,43 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         @Override
         protected void doFilterInternal(HttpServletRequest request,
                                         HttpServletResponse response,
-                                        FilterChain filterChain) throws ServletException, IOException {
+                                        FilterChain filterChain)
+                throws ServletException, IOException {
+
+                String path = request.getServletPath();
+                if (path.startsWith("/auth") || path.startsWith("/user/register")) {
+                        filterChain.doFilter(request, response);
+                        return;
+                }
 
                 final String authHeader = request.getHeader("Authorization");
+                System.out.println("Auth Header: " + authHeader); // 👀 debug log
+
                 String username = null;
                 String token = null;
 
                 if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                        token = authHeader.substring(7);
+                        token = authHeader.substring(7).trim(); // removes any extra spaces
                         try {
                                 username = jwtUtil.extractUsername(token);
                         } catch (Exception e) {
-                                // malformed / expired etc. We'll just not authenticate
+                                System.out.println("Invalid token: " + e.getMessage());
                         }
                 }
 
+
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                         UserDetails ud = userDetailsService.loadUserByUsername(username);
+
                         if (jwtUtil.validateToken(token, ud.getUsername())) {
-                                UsernamePasswordAuthenticationToken authToken =
+                                UsernamePasswordAuthenticationToken authenticationToken =
                                         new UsernamePasswordAuthenticationToken(ud, null, ud.getAuthorities());
-                                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                                SecurityContextHolder.getContext().setAuthentication(authToken);
+                                authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+                                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                                System.out.println("✅ Authenticated user: " + username);
+                        } else {
+                                System.out.println("❌ Invalid JWT Token for user: " + username);
                         }
                 }
 
