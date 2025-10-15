@@ -63,9 +63,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-                                System.out.println("✅ Authenticated user: " + username);
+                                System.out.println("Authenticated user: " + username);
                         } else {
-                                System.out.println("❌ Invalid JWT Token for user: " + username);
+                                System.out.println(" Invalid JWT Token for user: " + username);
                         }
                 }
 
